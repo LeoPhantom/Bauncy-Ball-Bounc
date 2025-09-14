@@ -3,6 +3,73 @@ import random
 import sys
 import time
 
+def start_menu(screen, clock):
+    font_title = pygame.font.SysFont(None, 80)
+    font_instr = pygame.font.SysFont(None, 40)
+
+    waiting = True
+    while waiting:
+        screen.fill((255, 255, 255))  # White background
+
+        # Draw title
+        title_surface = font_title.render("Bouncing Ball Game", True, (0, 0, 0))
+        title_rect = title_surface.get_rect(center=(1280//2, 200))
+        screen.blit(title_surface, title_rect)
+
+        # Draw instruction
+        instr_surface = font_instr.render("Press ENTER to start", True, (0, 0, 0))
+        instr_rect = instr_surface.get_rect(center=(1280//2, 400))
+        screen.blit(instr_surface, instr_rect)
+
+        pygame.display.flip()
+        clock.tick(60)
+
+        # Check events
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RETURN:
+                    waiting = False
+
+def end_game(screen, clock, score):
+    font_title = pygame.font.SysFont(None, 80)
+    font_instr = pygame.font.SysFont(None, 40)
+
+    waiting = True
+    while waiting:
+        screen.fill((255, 255, 255))  # White background
+
+        # Draw title
+        title_surface = font_title.render("Game Over", True, (0, 0, 0))
+        title_rect = title_surface.get_rect(center=(1280//2, 200))
+        screen.blit(title_surface, title_rect)
+
+        # Show final score
+        score_surface = font_instr.render(f"Your Score: {score}", True, (0, 0, 0))
+        score_rect = score_surface.get_rect(center=(1280//2, 300))
+        screen.blit(score_surface, score_rect)
+
+        # Draw instruction
+        instr_surface = font_instr.render("Press ENTER to Restart, Q to Quit", True, (0, 0, 0))
+        instr_rect = instr_surface.get_rect(center=(1280//2, 400))
+        screen.blit(instr_surface, instr_rect)
+
+        pygame.display.flip()
+        clock.tick(60)
+
+        # Check events
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RETURN:
+                    waiting = False
+                if event.key == pygame.K_q:
+                    pygame.quit()
+                    sys.exit()
 
 
 SCORE = 0
@@ -35,6 +102,8 @@ hit_sound = pygame.mixer.Sound("hit_ball.wav")  # or "hit.ogg", any short sound 
 screen = pygame.display.set_mode((1280, 720))
 clock = pygame.time.Clock()
 font = pygame.font.SysFont(None, 30)  # font name + size
+
+start_menu(screen, clock)  # Show menu first
 
 # Paddle surface + rect
 rect_surface = pygame.image.load("bar.png").convert_alpha()
@@ -114,6 +183,7 @@ while running:
      hart_position_x = random.randint(0, 1280 - hart_rect.width)
      hart_position_y = random.randint(0, 600 - hart_rect.height)
      hart_rect.topleft = (hart_position_x, hart_position_y)
+     
 
 
     if SCORE > 50 :
@@ -129,7 +199,12 @@ while running:
 
     if lives < 0:
         print("Game over")
-        break
+        end_game(screen,clock,SCORE)
+        SCORE = 0
+        lives = 1
+        ball_rect.center = (1280/2, 720/2)
+        ball_direction_v = 1
+        ball_direction_h = random.choice([-1, 1])
 
     screen.fill((255, 255, 255))  # White background
     screen.blit(rect_surface, rect_rect)
